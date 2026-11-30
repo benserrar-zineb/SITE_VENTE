@@ -1,4 +1,5 @@
 import { useState } from "react"
+import "./App.css"
 
 function App() {
   const [image, setImage] = useState(null)
@@ -14,6 +15,15 @@ function App() {
       setImage(fichier)
       setApercu(URL.createObjectURL(fichier))
     }
+  }
+
+  function annulerImage() {
+    setImage(null)
+    setApercu(null)
+    setResultats([])
+    setMessage("")
+    setErreur("")
+    document.getElementById("champ-image").value = ""
   }
 
   async function lancerRecherche() {
@@ -41,26 +51,37 @@ function App() {
   }
 
   return (
-    <div>
+    <div className="page">
       <h1>Recherche par image</h1>
       <p>Choisissez une photo pour trouver des produits similaires.</p>
 
-      <input type="file" accept="image/*" onChange={choisirImage} />
+      <div className="zone-recherche">
+        <input id="champ-image" type="file" accept="image/*" onChange={choisirImage} />
 
-      {apercu && <img src={apercu} alt="Aperçu" width="200" />}
+        {apercu && <img className="apercu" src={apercu} alt="Aperçu" />}
 
-      <button onClick={lancerRecherche} disabled={!image || chargement}>
-        Rechercher
-      </button>
+        <div>
+          <button className="bouton" onClick={lancerRecherche} disabled={!image || chargement}>
+            Rechercher
+          </button>
 
-      {chargement && <p>Analyse en cours...</p>}
-      {erreur && <p style={{ color: "red" }}>{erreur}</p>}
-      {message && <p>{message}</p>}
+          {image && (
+            <button className="bouton bouton-annuler" onClick={annulerImage}>
+              Annuler
+            </button>
+          )}
+        </div>
 
-      <div>
+        {chargement && <p>Analyse en cours...</p>}
+        {erreur && <p className="erreur">{erreur}</p>}
+        {message && <p>{message}</p>}
+      </div>
+
+      <div className="grille">
         {resultats.map((resultat, index) => (
-          <div key={index}>
-            <img src={"http://127.0.0.1:5000/" + resultat[0]} alt="Produit" width="150" />
+          <div className="carte" key={index}>
+            <img src={"http://127.0.0.1:5000/" + resultat[0]} alt="Produit" />
+            <p>Catégorie : {resultat[0].split("/")[1]}</p>
             <p>Score : {Math.round(resultat[1] * 100)} %</p>
           </div>
         ))}
