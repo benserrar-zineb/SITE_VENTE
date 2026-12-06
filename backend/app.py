@@ -18,6 +18,7 @@ EXTENSIONS_AUTORISEES = {"jpg", "jpeg", "png", "webp", "avif"}
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 SEUIL = 0.45
 
+
 # ===== Partie 4 : Fonction li katchouf l'extension =====
 def extension_autorisee(nom_fichier):
     if "." not in nom_fichier:
@@ -66,6 +67,7 @@ def recherche():
         return jsonify({"message": "Aucun produit similaire trouvé.", "resultats": []})
 
     return jsonify({"message": "", "resultats": resultats_pertinents})
+
 
 # ===== Partie 7 : Route bach nwerriw tsawer dyal l'catalogue (JDIDA) =====
 @app.route("/images/<path:nom_fichier>")
