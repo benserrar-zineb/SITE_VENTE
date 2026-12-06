@@ -1,0 +1,103 @@
+id,nom,categorie,marque,prix,chemin_image
+1,Déodorant 1,beaute,Sans marque,45,images/beaute/beaute_01.jpg
+2,Déodorant 2,beaute,Sans marque,55,images/beaute/beaute_02.jpg
+3,Déodorant 3,beaute,Sans marque,65,images/beaute/beaute_03.jpg
+4,Déodorant 4,beaute,Sans marque,75,images/beaute/beaute_04.jpg
+5,Déodorant 5,beaute,Sans marque,35,images/beaute/beaute_05.jpg
+6,Nettoyant visage 1,beaute,Sans marque,70,images/beaute/beaute_06.jpg
+7,Nettoyant visage 2,beaute,Sans marque,80,images/beaute/beaute_07.jpg
+8,Nettoyant visage 3,beaute,Sans marque,90,images/beaute/beaute_08.jpg
+9,Nettoyant visage 4,beaute,Sans marque,100,images/beaute/beaute_09.jpg
+10,Nettoyant visage 5,beaute,Sans marque,60,images/beaute/beaute_10.jpg
+11,Rouge à lèvres 1,beaute,Sans marque,80,images/beaute/beaute_11.jpg
+12,Rouge à lèvres 2,beaute,Sans marque,90,images/beaute/beaute_12.jpg
+13,Rouge à lèvres 3,beaute,Sans marque,100,images/beaute/beaute_13.jpg
+14,Rouge à lèvres 4,beaute,Sans marque,110,images/beaute/beaute_14.jpg
+15,Rouge à lèvres 5,beaute,Sans marque,70,images/beaute/beaute_15.jpg
+16,Vernis à ongles 1,beaute,Sans marque,50,images/beaute/beaute_16.jpg
+17,Vernis à ongles 2,beaute,Sans marque,60,images/beaute/beaute_17.jpg
+18,Vernis à ongles 3,beaute,Sans marque,70,images/beaute/beaute_18.jpg
+19,Vernis à ongles 4,beaute,Sans marque,80,images/beaute/beaute_19.jpg
+20,Vernis à ongles 5,beaute,Sans marque,40,images/beaute/beaute_20.jpg
+21,Parfum 1,beaute,Sans marque,260,images/beaute/beaute_21.jpg
+22,Parfum 2,beaute,Sans marque,270,images/beaute/beaute_22.jpg
+23,Parfum 3,beaute,Sans marque,280,images/beaute/beaute_23.jpg
+24,Parfum 4,beaute,Sans marque,290,images/beaute/beaute_24.jpg
+25,Parfum 5,beaute,Sans marque,250,images/beaute/beaute_25.jpg
+26,Jouet 1,jouets,Sans marque,130,images/jouets/jouets_01.jpg
+27,Jouet 2,jouets,Sans marque,140,images/jouets/jouets_02.jpg
+28,Jouet 3,jouets,Sans marque,150,images/jouets/jouets_03.jpg
+29,Jouet 4,jouets,Sans marque,160,images/jouets/jouets_04.jpg
+30,Jouet 5,jouets,Sans marque,120,images/jouets/jouets_05.jpg
+31,Jouet 6,jouets,Sans marque,130,images/jouets/jouets_06.jpg
+32,Jouet 7,jouets,Sans marque,140,images/jouets/jouets_07.jpg
+33,Jouet 8,jouets,Sans marque,150,images/jouets/jouets_08.jpg
+34,Armoire 1,maison,Sans marque,1510,images/maison/maison_01.jpeg
+35,Armoire 2,maison,Sans marque,1520,images/maison/maison_02.jpeg
+36,Armoire 3,maison,Sans marque,1530,images/maison/maison_03.jpeg
+37,Armoire 4,maison,Sans marque,1540,images/maison/maison_04.jpeg
+38,Armoire 5,maison,Sans marque,1500,images/maison/maison_05.jpeg
+39,Armoire 6,maison,Sans marque,1510,images/maison/maison_06.jpeg
+40,Armoire 7,maison,Sans marque,1520,images/maison/maison_07.jpeg
+41,Chaise 1,maison,Sans marque,310,images/maison/maison_08.jpeg
+42,Chaise 2,maison,Sans marque,320,images/maison/maison_09.jpeg
+43,Chaise 3,maison,Sans marque,330,images/maison/maison_10.jpeg
+44,Chaise 4,maison,Sans marque,340,images/maison/maison_11.jpeg
+45,Chaise 5,maison,Sans marque,300,images/maison/maison_12.jpeg
+46,Chaise 6,maison,Sans marque,310,images/maison/maison_13.jpeg
+47,Chaise 7,maison,Sans marque,320,images/maison/maison_14.jpeg
+48,Réfrigérateur 1,maison,Sans marque,3510,images/maison/maison_15.jpeg
+49,Réfrigérateur 2,maison,Sans marque,3520,images/maison/maison_16.jpeg
+50,Réfrigérateur 3,maison,Sans marque,3530,images/maison/maison_17.jpeg
+51,Réfrigérateur 4,maison,Sans marque,3540,images/maison/maison_18.jpeg
+52,Réfrigérateur 5,maison,Sans marque,3500,images/maison/maison_19.jpeg
+53,Réfrigérateur 6,maison,Sans marque,3510,images/maison/maison_20.jpeg
+54,Réfrigérateur 7,maison,Sans marque,3520,images/maison/maison_21.jpeg
+55,Table 1,maison,Sans marque,910,images/maison/maison_22.jpeg
+56,Table 2,maison,Sans marque,920,images/maison/maison_23.jpeg
+57,Table 3,maison,Sans marque,930,images/maison/maison_24.jpeg
+58,Table 4,maison,Sans marque,940,images/maison/maison_25.jpeg
+59,Table 5,maison,Sans marque,900,images/maison/maison_26.jpeg
+60,Table 6,maison,Sans marque,910,images/maison/maison_27.jpeg
+61,Table 7,maison,Sans marque,920,images/maison/maison_28.jpeg
+62,Chaussures casual 1,mode,Sans marque,360,images/mode/mode_01.jpg
+63,Chaussures casual 2,mode,Sans marque,370,images/mode/mode_02.jpg
+64,Chaussures casual 3,mode,Sans marque,380,images/mode/mode_03.jpg
+65,Chaussures casual 4,mode,Sans marque,390,images/mode/mode_04.jpg
+66,Chaussures casual 5,mode,Sans marque,350,images/mode/mode_05.jpg
+67,Sac à main 1,mode,Sans marque,290,images/mode/mode_06.jpg
+68,Sac à main 2,mode,Sans marque,300,images/mode/mode_07.jpg
+69,Sac à main 3,mode,Sans marque,310,images/mode/mode_08.jpg
+70,Sac à main 4,mode,Sans marque,320,images/mode/mode_09.jpg
+71,Sac à main 5,mode,Sans marque,280,images/mode/mode_10.jpg
+72,Jean 1,mode,Sans marque,260,images/mode/mode_11.jpg
+73,Jean 2,mode,Sans marque,270,images/mode/mode_12.jpg
+74,Jean 3,mode,Sans marque,280,images/mode/mode_13.jpg
+75,Jean 4,mode,Sans marque,290,images/mode/mode_14.jpg
+76,Jean 5,mode,Sans marque,250,images/mode/mode_15.jpg
+77,Lunettes de soleil 1,mode,Sans marque,160,images/mode/mode_16.jpg
+78,Lunettes de soleil 2,mode,Sans marque,170,images/mode/mode_17.jpg
+79,Lunettes de soleil 3,mode,Sans marque,180,images/mode/mode_18.jpg
+80,Lunettes de soleil 4,mode,Sans marque,190,images/mode/mode_19.jpg
+81,Lunettes de soleil 5,mode,Sans marque,150,images/mode/mode_20.jpg
+82,Haut 1,mode,Sans marque,130,images/mode/mode_21.jpg
+83,Haut 2,mode,Sans marque,140,images/mode/mode_22.jpg
+84,Haut 3,mode,Sans marque,150,images/mode/mode_23.jpg
+85,Haut 4,mode,Sans marque,160,images/mode/mode_24.jpg
+86,Haut 5,mode,Sans marque,120,images/mode/mode_25.jpg
+87,T-shirt 1,mode,Sans marque,100,images/mode/mode_26.jpg
+88,T-shirt 2,mode,Sans marque,110,images/mode/mode_27.jpg
+89,T-shirt 3,mode,Sans marque,120,images/mode/mode_28.jpg
+90,T-shirt 4,mode,Sans marque,130,images/mode/mode_29.jpg
+91,T-shirt 5,mode,Sans marque,90,images/mode/mode_30.jpg
+92,Montre 1,montres,Sans marque,460,images/montres/montres_01.jpg
+93,Montre 2,montres,Sans marque,470,images/montres/montres_02.jpg
+94,Montre 3,montres,Sans marque,480,images/montres/montres_03.jpg
+95,Montre 4,montres,Sans marque,490,images/montres/montres_04.jpg
+96,Montre 5,montres,Sans marque,450,images/montres/montres_05.jpg
+97,Montre 6,montres,Sans marque,460,images/montres/montres_06.jpg
+98,Montre 7,montres,Sans marque,470,images/montres/montres_07.jpg
+99,Article de sport 1,sport,Sans marque,210,images/sport/sport_01.jpg
+100,Article de sport 2,sport,Sans marque,220,images/sport/sport_02.jpg
+101,Article de sport 3,sport,Sans marque,230,images/sport/sport_03.jpg
+102,Article de sport 4,sport,Sans marque,240,images/sport/sport_04.jpg
