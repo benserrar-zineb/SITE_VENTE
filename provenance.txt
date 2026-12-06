@@ -1,0 +1,14 @@
+﻿PROVENANCE DES IMAGES
+
+Mode (30 images)
+"Fashion Product Images (Small)", Param Aggarwal, Kaggle.
+https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small
+Licence : MIT. 6 types de produits x 5 images.
+
+Beaute (25 images)
+Meme dataset que ci-dessus (categorie Personal Care).
+Licence : MIT. 5 types de produits x 5 images.
+
+Maison (28 images)
+"Furniture Image Dataset", Uday Sankar Mukherjee et collaborateurs, Kaggle.
+Licence : Apache 2.0. 4 classes x 7 images (armoire, chaise, refrigerateur, table).

@@ -4,6 +4,8 @@ from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from PIL import Image
 from moteur import rechercher
+import sqlite3
+import random
 
 # ===== Partie 2 : Sawb l'serveur =====
 app = Flask(__name__)
@@ -74,6 +76,31 @@ def servir_image(nom_fichier):
 @app.errorhandler(413)
 def fichier_trop_grand(e):
     return jsonify({"erreur": "Image trop grande (maximum 5 Mo)."}), 413
+
+
+def get_db():
+    conn = sqlite3.connect("catalogue.db")
+    conn.row_factory = sqlite3.Row
+    return conn
+
+@app.route("/produits/aleatoires")
+def produits_aleatoires():
+    conn = get_db()
+    lignes = conn.execute(
+        "SELECT * FROM products ORDER BY RANDOM() LIMIT 12").fetchall()
+    conn.close()
+    return jsonify([dict(l) for l in lignes])
+
+@app.route("/produit/<int:id_produit>")
+def fiche_produit(id_produit):
+    conn = get_db()
+    ligne = conn.execute(
+        "SELECT * FROM products WHERE id = ?", (id_produit,)).fetchone()
+    conn.close()
+    if ligne is None:
+        return jsonify({"erreur": "Produit introuvable."}), 404
+    return jsonify(dict(ligne))
+
 
 # ===== Partie 9 : Chghel l'serveur =====
 if __name__ == "__main__":
