@@ -65,3 +65,21 @@
   height: 160px;
   object-fit: contain;
 }
+
+.nom {
+  font-weight: bold;
+  margin: 8px 0 4px;
+}
+
+.categorie {
+  color: #6b7280;
+  font-size: 14px;
+  margin: 0;
+}
+
+.prix {
+  color: #2563eb;
+  font-weight: bold;
+  font-size: 18px;
+  margin: 6px 0 0;
+}

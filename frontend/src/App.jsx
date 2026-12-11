@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import "./App.css"
 
 function App() {
@@ -8,6 +8,14 @@ function App() {
   const [message, setMessage] = useState("")
   const [chargement, setChargement] = useState(false)
   const [erreur, setErreur] = useState("")
+  const [suggestions, setSuggestions] = useState([])
+
+  useEffect(() => {
+    fetch("http://127.0.0.1:5000/produits/aleatoires")
+      .then((reponse) => reponse.json())
+      .then((donnees) => setSuggestions(donnees))
+      .catch(() => setErreur("Impossible de charger les produits."))
+  }, [])
 
   function choisirImage(event) {
     const fichier = event.target.files[0]
@@ -86,6 +94,22 @@ function App() {
           </div>
         ))}
       </div>
+
+      {resultats.length === 0 && (
+        <>
+          <h2>Produits suggérés</h2>
+          <div className="grille">
+            {suggestions.map((produit) => (
+              <div className="carte" key={produit.id}>
+                <img src={"http://127.0.0.1:5000/" + produit.chemin_image} alt={produit.nom} />
+                <p className="nom">{produit.nom}</p>
+                <p className="categorie">{produit.categorie}</p>
+                <p className="prix">{produit.prix} DH</p>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   )
 }
