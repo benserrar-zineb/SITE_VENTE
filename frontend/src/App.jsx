@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react"
 import "./App.css"
 
+const API = "http://" + window.location.hostname + ":5000"
+
 function App() {
   const [image, setImage] = useState(null)
   const [apercu, setApercu] = useState(null)
@@ -12,7 +14,7 @@ function App() {
   const [produitChoisi, setProduitChoisi] = useState(null)
 
   useEffect(() => {
-    fetch("http://127.0.0.1:5000/produits/aleatoires")
+    fetch(API + "/produits/aleatoires")
       .then((reponse) => reponse.json())
       .then((donnees) => setSuggestions(donnees))
       .catch(() => setErreur("Impossible de charger les produits."))
@@ -45,7 +47,7 @@ function App() {
     formData.append("image", image)
 
     try {
-      const reponse = await fetch("http://127.0.0.1:5000/recherche", {
+      const reponse = await fetch(API + "/recherche", {
         method: "POST",
         body: formData,
       })
@@ -65,7 +67,7 @@ function App() {
 
   async function ouvrirProduit(id) {
     try {
-      const reponse = await fetch("http://127.0.0.1:5000/produit/" + id)
+      const reponse = await fetch(API + "/produit/" + id)
       const donnees = await reponse.json()
       if (reponse.ok) {
         setProduitChoisi(donnees)
@@ -85,7 +87,7 @@ function App() {
         </button>
 
         <div className="fiche">
-          <img src={"http://127.0.0.1:5000/" + produitChoisi.chemin_image} alt={produitChoisi.nom} />
+          <img src={API + "/" + produitChoisi.chemin_image} alt={produitChoisi.nom} />
           <div className="fiche-infos">
             <h2>{produitChoisi.nom}</h2>
             <p><strong>Marque :</strong> {produitChoisi.marque}</p>
@@ -130,7 +132,7 @@ function App() {
           <div className="grille">
             {resultats.map((produit) => (
               <div className="carte" key={produit.id} onClick={() => ouvrirProduit(produit.id)}>
-                <img src={"http://127.0.0.1:5000/" + produit.chemin_image} alt={produit.nom} />
+                <img src={API + "/" + produit.chemin_image} alt={produit.nom} />
                 <p className="nom">{produit.nom}</p>
                 <p className="categorie">{produit.categorie}</p>
                 <p className="prix">{produit.prix} DH</p>
@@ -147,7 +149,7 @@ function App() {
           <div className="grille">
             {suggestions.map((produit) => (
               <div className="carte" key={produit.id} onClick={() => ouvrirProduit(produit.id)}>
-                <img src={"http://127.0.0.1:5000/" + produit.chemin_image} alt={produit.nom} />
+                <img src={API + "/" + produit.chemin_image} alt={produit.nom} />
                 <p className="nom">{produit.nom}</p>
                 <p className="categorie">{produit.categorie}</p>
                 <p className="prix">{produit.prix} DH</p>
