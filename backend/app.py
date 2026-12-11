@@ -36,7 +36,7 @@ def get_db():
 def accueil():
     return "Salam! Serveur khddam."
 
-# ===== Partie 7 : Route dyal la recherche =====
+# ===== Partie 7 : Route dyal la recherche par image =====
 @app.route("/recherche", methods=["POST"])
 def recherche():
     if "image" not in request.files:
@@ -80,12 +80,34 @@ def recherche():
 
     return jsonify({"message": "", "resultats": produits_trouves})
 
-# ===== Partie 8 : Route bach nwerriw tsawer dyal l'catalogue =====
+# ===== Partie 8 : Route dyal la recherche textuelle (JDIDA) =====
+@app.route("/recherche/texte")
+def recherche_texte():
+    mot = request.args.get("q", "").strip()
+
+    if mot == "":
+        return jsonify({"erreur": "Veuillez saisir un mot-clé."}), 400
+
+    conn = get_db()
+    motif = "%" + mot + "%"
+    lignes = conn.execute(
+        "SELECT * FROM products WHERE nom LIKE ? OR categorie LIKE ? OR marque LIKE ?",
+        (motif, motif, motif)).fetchall()
+    conn.close()
+
+    produits = [dict(l) for l in lignes]
+
+    if len(produits) == 0:
+        return jsonify({"message": "Aucun produit ne correspond à « " + mot + " ».", "resultats": []})
+
+    return jsonify({"message": "", "resultats": produits})
+
+# ===== Partie 9 : Route bach nwerriw tsawer dyal l'catalogue =====
 @app.route("/images/<path:nom_fichier>")
 def servir_image(nom_fichier):
     return send_from_directory("images", nom_fichier)
 
-# ===== Partie 9 : Produits aleatoires (Khawla) =====
+# ===== Partie 10 : Produits aleatoires (Khawla) =====
 @app.route("/produits/aleatoires")
 def produits_aleatoires():
     conn = get_db()
@@ -94,7 +116,7 @@ def produits_aleatoires():
     conn.close()
     return jsonify([dict(l) for l in lignes])
 
-# ===== Partie 10 : Fiche produit (Khawla) =====
+# ===== Partie 11 : Fiche produit (Khawla) =====
 @app.route("/produit/<int:id_produit>")
 def fiche_produit(id_produit):
     conn = get_db()
@@ -105,11 +127,11 @@ def fiche_produit(id_produit):
         return jsonify({"erreur": "Produit introuvable."}), 404
     return jsonify(dict(ligne))
 
-# ===== Partie 11 : Ila tswira kbira bzaf =====
+# ===== Partie 12 : Ila tswira kbira bzaf =====
 @app.errorhandler(413)
 def fichier_trop_grand(e):
     return jsonify({"erreur": "Image trop grande (maximum 5 Mo)."}), 413
 
-# ===== Partie 12 : Chghel l'serveur =====
+# ===== Partie 13 : Chghel l'serveur =====
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=5000)

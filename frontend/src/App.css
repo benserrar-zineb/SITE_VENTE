@@ -109,3 +109,22 @@
 .fiche-infos {
   min-width: 220px;
 }
+.ligne-texte {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.champ-texte {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.ou {
+  color: #6b7280;
+  margin: 0;
+}

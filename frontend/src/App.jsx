@@ -6,6 +6,7 @@ const API = "http://" + window.location.hostname + ":5000"
 function App() {
   const [image, setImage] = useState(null)
   const [apercu, setApercu] = useState(null)
+  const [texte, setTexte] = useState("")
   const [resultats, setResultats] = useState([])
   const [message, setMessage] = useState("")
   const [chargement, setChargement] = useState(false)
@@ -65,6 +66,28 @@ function App() {
     setChargement(false)
   }
 
+  async function lancerRechercheTexte() {
+    setChargement(true)
+    setErreur("")
+    setMessage("")
+    setResultats([])
+
+    try {
+      const reponse = await fetch(API + "/recherche/texte?q=" + encodeURIComponent(texte))
+      const donnees = await reponse.json()
+      if (!reponse.ok) {
+        setErreur(donnees.erreur)
+      } else {
+        setResultats(donnees.resultats)
+        setMessage(donnees.message)
+      }
+    } catch (e) {
+      setErreur("Impossible de contacter le serveur.")
+    }
+
+    setChargement(false)
+  }
+
   async function ouvrirProduit(id) {
     try {
       const reponse = await fetch(API + "/produit/" + id)
@@ -105,13 +128,28 @@ function App() {
       <p>Choisissez une photo pour trouver des produits similaires.</p>
 
       <div className="zone-recherche">
+        <div className="ligne-texte">
+          <input
+            className="champ-texte"
+            type="text"
+            placeholder="Nom, marque ou catégorie..."
+            value={texte}
+            onChange={(event) => setTexte(event.target.value)}
+          />
+          <button className="bouton" onClick={lancerRechercheTexte} disabled={!texte.trim() || chargement}>
+            Chercher
+          </button>
+        </div>
+
+        <p className="ou">— ou —</p>
+
         <input id="champ-image" type="file" accept="image/*" onChange={choisirImage} />
 
         {apercu && <img className="apercu" src={apercu} alt="Aperçu" />}
 
         <div>
           <button className="bouton" onClick={lancerRecherche} disabled={!image || chargement}>
-            Rechercher
+            Rechercher par image
           </button>
 
           {image && (
@@ -121,7 +159,7 @@ function App() {
           )}
         </div>
 
-        {chargement && <p>Analyse en cours...</p>}
+        {chargement && <p>Recherche en cours...</p>}
         {erreur && <p className="erreur">{erreur}</p>}
         {message && <p>{message}</p>}
       </div>
@@ -136,7 +174,9 @@ function App() {
                 <p className="nom">{produit.nom}</p>
                 <p className="categorie">{produit.categorie}</p>
                 <p className="prix">{produit.prix} DH</p>
-                <p>Similarité : {Math.round(produit.score * 100)} %</p>
+                {produit.score !== undefined && (
+                  <p>Similarité : {Math.round(produit.score * 100)} %</p>
+                )}
               </div>
             ))}
           </div>
