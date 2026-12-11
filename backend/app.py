@@ -1,11 +1,11 @@
 # ===== Partie 1 : Les imports =====
 import os
+import sqlite3
+import random
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from PIL import Image
 from moteur import rechercher
-import sqlite3
-import random
 
 # ===== Partie 2 : Sawb l'serveur =====
 app = Flask(__name__)
@@ -18,7 +18,6 @@ EXTENSIONS_AUTORISEES = {"jpg", "jpeg", "png", "webp", "avif"}
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 SEUIL = 0.45
 
-
 # ===== Partie 4 : Fonction li katchouf l'extension =====
 def extension_autorisee(nom_fichier):
     if "." not in nom_fichier:
@@ -26,12 +25,18 @@ def extension_autorisee(nom_fichier):
     extension = nom_fichier.rsplit(".", 1)[1].lower()
     return extension in EXTENSIONS_AUTORISEES
 
-# ===== Partie 5 : Route l'page l'awla =====
+# ===== Partie 5 : Connexion l la base de donnees (Khawla) =====
+def get_db():
+    conn = sqlite3.connect("catalogue.db")
+    conn.row_factory = sqlite3.Row
+    return conn
+
+# ===== Partie 6 : Route l'page l'awla =====
 @app.route("/")
 def accueil():
     return "Salam! Serveur khddam."
 
-# ===== Partie 6 : Route dyal la recherche =====
+# ===== Partie 7 : Route dyal la recherche =====
 @app.route("/recherche", methods=["POST"])
 def recherche():
     if "image" not in request.files:
@@ -57,34 +62,30 @@ def recherche():
 
     resultats = rechercher(chemin)
 
-    resultats_pertinents = []
+    conn = get_db()
+    produits_trouves = []
     for chemin_image, score in resultats:
         if score >= SEUIL:
             chemin_web = chemin_image.replace("\\", "/")
-            resultats_pertinents.append([chemin_web, score])
+            ligne = conn.execute(
+                "SELECT * FROM products WHERE chemin_image = ?", (chemin_web,)).fetchone()
+            if ligne is not None:
+                produit = dict(ligne)
+                produit["score"] = score
+                produits_trouves.append(produit)
+    conn.close()
 
-    if len(resultats_pertinents) == 0:
+    if len(produits_trouves) == 0:
         return jsonify({"message": "Aucun produit similaire trouvé.", "resultats": []})
 
-    return jsonify({"message": "", "resultats": resultats_pertinents})
+    return jsonify({"message": "", "resultats": produits_trouves})
 
-
-# ===== Partie 7 : Route bach nwerriw tsawer dyal l'catalogue (JDIDA) =====
+# ===== Partie 8 : Route bach nwerriw tsawer dyal l'catalogue =====
 @app.route("/images/<path:nom_fichier>")
 def servir_image(nom_fichier):
     return send_from_directory("images", nom_fichier)
 
-# ===== Partie 8 : Ila tswira kbira bzaf =====
-@app.errorhandler(413)
-def fichier_trop_grand(e):
-    return jsonify({"erreur": "Image trop grande (maximum 5 Mo)."}), 413
-
-
-def get_db():
-    conn = sqlite3.connect("catalogue.db")
-    conn.row_factory = sqlite3.Row
-    return conn
-
+# ===== Partie 9 : Produits aleatoires (Khawla) =====
 @app.route("/produits/aleatoires")
 def produits_aleatoires():
     conn = get_db()
@@ -93,6 +94,7 @@ def produits_aleatoires():
     conn.close()
     return jsonify([dict(l) for l in lignes])
 
+# ===== Partie 10 : Fiche produit (Khawla) =====
 @app.route("/produit/<int:id_produit>")
 def fiche_produit(id_produit):
     conn = get_db()
@@ -103,7 +105,11 @@ def fiche_produit(id_produit):
         return jsonify({"erreur": "Produit introuvable."}), 404
     return jsonify(dict(ligne))
 
+# ===== Partie 11 : Ila tswira kbira bzaf =====
+@app.errorhandler(413)
+def fichier_trop_grand(e):
+    return jsonify({"erreur": "Image trop grande (maximum 5 Mo)."}), 413
 
-# ===== Partie 9 : Chghel l'serveur =====
+# ===== Partie 12 : Chghel l'serveur =====
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
