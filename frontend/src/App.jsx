@@ -3,6 +3,12 @@ import "./App.css"
 
 const API = "http://" + window.location.hostname + ":5000"
 
+function classeScore(score) {
+  if (score >= 0.7) return "badge badge-haut"
+  if (score >= 0.5) return "badge badge-moyen"
+  return "badge badge-bas"
+}
+
 function App() {
   const [image, setImage] = useState(null)
   const [apercu, setApercu] = useState(null)
@@ -13,20 +19,43 @@ function App() {
   const [erreur, setErreur] = useState("")
   const [suggestions, setSuggestions] = useState([])
   const [produitChoisi, setProduitChoisi] = useState(null)
+  const [survol, setSurvol] = useState(false)
+  const [categories, setCategories] = useState([])
+  const [filtreCategorie, setFiltreCategorie] = useState("")
+  const [prixMax, setPrixMax] = useState("")
+  const [tri, setTri] = useState("pertinence")
 
   useEffect(() => {
     fetch(API + "/produits/aleatoires")
       .then((reponse) => reponse.json())
       .then((donnees) => setSuggestions(donnees))
       .catch(() => setErreur("Impossible de charger les produits."))
+
+    fetch(API + "/categories")
+      .then((reponse) => reponse.json())
+      .then((donnees) => setCategories(donnees))
+      .catch(() => {})
   }, [])
 
-  function choisirImage(event) {
-    const fichier = event.target.files[0]
-    if (fichier) {
-      setImage(fichier)
-      setApercu(URL.createObjectURL(fichier))
+  function utiliserFichier(fichier) {
+    if (!fichier) return
+    if (!fichier.type.startsWith("image/")) {
+      setErreur("Veuillez choisir une image.")
+      return
     }
+    setErreur("")
+    setImage(fichier)
+    setApercu(URL.createObjectURL(fichier))
+  }
+
+  function choisirImage(event) {
+    utiliserFichier(event.target.files[0])
+  }
+
+  function deposerImage(event) {
+    event.preventDefault()
+    setSurvol(false)
+    utiliserFichier(event.dataTransfer.files[0])
   }
 
   function annulerImage() {
@@ -35,7 +64,29 @@ function App() {
     setResultats([])
     setMessage("")
     setErreur("")
-    document.getElementById("champ-image").value = ""
+    const champImage = document.getElementById("champ-image")
+    const champCamera = document.getElementById("champ-camera")
+    if (champImage) champImage.value = ""
+    if (champCamera) champCamera.value = ""
+  }
+
+  function effacerTexte() {
+    setTexte("")
+    setResultats([])
+    setMessage("")
+    setErreur("")
+  }
+
+  function retourSuggestions() {
+    setResultats([])
+    setMessage("")
+    setErreur("")
+  }
+
+  function reinitialiserFiltres() {
+    setFiltreCategorie("")
+    setPrixMax("")
+    setTri("pertinence")
   }
 
   async function lancerRecherche() {
@@ -46,6 +97,9 @@ function App() {
 
     const formData = new FormData()
     formData.append("image", image)
+    if (texte.trim()) {
+      formData.append("texte", texte.trim())
+    }
 
     try {
       const reponse = await fetch(API + "/recherche", {
@@ -67,13 +121,14 @@ function App() {
   }
 
   async function lancerRechercheTexte() {
+    if (!texte.trim()) return
     setChargement(true)
     setErreur("")
     setMessage("")
     setResultats([])
 
     try {
-      const reponse = await fetch(API + "/recherche/texte?q=" + encodeURIComponent(texte))
+      const reponse = await fetch(API + "/recherche/texte?q=" + encodeURIComponent(texte.trim()))
       const donnees = await reponse.json()
       if (!reponse.ok) {
         setErreur(donnees.erreur)
@@ -94,6 +149,7 @@ function App() {
       const donnees = await reponse.json()
       if (reponse.ok) {
         setProduitChoisi(donnees)
+        window.scrollTo(0, 0)
       } else {
         setErreur(donnees.erreur)
       }
@@ -102,9 +158,42 @@ function App() {
     }
   }
 
-  if (produitChoisi) {
+  function appliquerFiltres(liste) {
+    let filtree = liste.filter((produit) => {
+      if (filtreCategorie && produit.categorie !== filtreCategorie) return false
+      if (prixMax !== "" && produit.prix > Number(prixMax)) return false
+      return true
+    })
+    if (tri === "prix-asc") filtree = [...filtree].sort((a, b) => a.prix - b.prix)
+    if (tri === "prix-desc") filtree = [...filtree].sort((a, b) => b.prix - a.prix)
+    return filtree
+  }
+
+  function afficherCarte(produit) {
     return (
-      <div className="page">
+      <div className="carte" key={produit.id} onClick={() => ouvrirProduit(produit.id)}>
+        <div className="carte-image">
+          <img src={API + "/" + produit.chemin_image} alt={produit.nom} />
+          {produit.score !== undefined && (
+            <span className={classeScore(produit.score)}>
+              {Math.round(produit.score * 100)} %
+            </span>
+          )}
+        </div>
+        <div className="carte-infos">
+          <p className="nom">{produit.nom}</p>
+          <p className="categorie">{produit.categorie}</p>
+          <p className="prix">{produit.prix} DH</p>
+        </div>
+      </div>
+    )
+  }
+
+  let contenu
+
+  if (produitChoisi) {
+    contenu = (
+      <>
         <button className="bouton" onClick={() => setProduitChoisi(null)}>
           ← Retour
         </button>
@@ -115,89 +204,172 @@ function App() {
             <h2>{produitChoisi.nom}</h2>
             <p><strong>Marque :</strong> {produitChoisi.marque}</p>
             <p><strong>Catégorie :</strong> {produitChoisi.categorie}</p>
-            <p className="prix">{produitChoisi.prix} DH</p>
+            <p className="prix prix-grand">{produitChoisi.prix} DH</p>
           </div>
         </div>
-      </div>
+      </>
     )
-  }
+  } else {
+    const enRecherche = resultats.length > 0
+    const listeAffichee = appliquerFiltres(enRecherche ? resultats : suggestions)
 
-  return (
-    <div className="page">
-      <h1>Recherche par image</h1>
-      <p>Choisissez une photo pour trouver des produits similaires.</p>
-
-      <div className="zone-recherche">
-        <div className="ligne-texte">
-          <input
-            className="champ-texte"
-            type="text"
-            placeholder="Nom, marque ou catégorie..."
-            value={texte}
-            onChange={(event) => setTexte(event.target.value)}
-          />
-          <button className="bouton" onClick={lancerRechercheTexte} disabled={!texte.trim() || chargement}>
-            Chercher
-          </button>
+    contenu = (
+      <>
+        <div className="intro">
+          <h1>Trouvez un produit à partir d'une photo</h1>
+          <p className="sous-titre">
+            Écrivez un mot-clé, choisissez une image, ou combinez les deux.
+          </p>
         </div>
 
-        <p className="ou">— ou —</p>
+        <div className="zone-recherche">
+          <div className="bloc">
+            <p className="bloc-titre">🔍 Recherche par mot-clé</p>
+            <div className="ligne-texte">
+              <input
+                className="champ-texte"
+                type="text"
+                placeholder="Nom, marque ou catégorie..."
+                value={texte}
+                onChange={(event) => setTexte(event.target.value)}
+                onKeyDown={(event) => { if (event.key === "Enter") lancerRechercheTexte() }}
+              />
+              {texte && (
+                <button className="bouton bouton-gris" onClick={effacerTexte} title="Effacer">
+                  ✕
+                </button>
+              )}
+              <button className="bouton" onClick={lancerRechercheTexte} disabled={!texte.trim() || chargement}>
+                Chercher
+              </button>
+            </div>
+          </div>
 
-        <input id="champ-image" type="file" accept="image/*" onChange={choisirImage} />
+          <div className="separateur">
+            <span>ou</span>
+          </div>
 
-        {apercu && <img className="apercu" src={apercu} alt="Aperçu" />}
+          <div className="bloc">
+            <p className="bloc-titre">🖼️ Recherche par image</p>
 
-        <div>
-          <button className="bouton" onClick={lancerRecherche} disabled={!image || chargement}>
-            Rechercher par image
-          </button>
+            <label
+              className={survol ? "zone-depot survol" : "zone-depot"}
+              htmlFor="champ-image"
+              onDragOver={(event) => { event.preventDefault(); setSurvol(true) }}
+              onDragLeave={() => setSurvol(false)}
+              onDrop={deposerImage}
+            >
+              {apercu ? (
+                <img className="apercu" src={apercu} alt="Aperçu" />
+              ) : (
+                <>
+                  <span className="icone">📷</span>
+                  <span>Glissez une photo ici ou <strong>cliquez pour choisir</strong></span>
+                  <span className="petit">JPG, PNG, WEBP · 5 Mo maximum</span>
+                </>
+              )}
+            </label>
 
-          {image && (
-            <button className="bouton bouton-annuler" onClick={annulerImage}>
-              Annuler
+            <input id="champ-image" className="cache" type="file" accept="image/*" onChange={choisirImage} />
+            <input id="champ-camera" className="cache" type="file" accept="image/*" capture="environment" onChange={choisirImage} />
+
+            {image && texte.trim() && (
+              <p className="petit">
+                La recherche par image sera limitée aux produits contenant « {texte.trim()} ».
+              </p>
+            )}
+
+            <div className="boutons">
+              <label className="bouton bouton-secondaire" htmlFor="champ-camera">
+                📸 Prendre une photo
+              </label>
+
+              <button className="bouton" onClick={lancerRecherche} disabled={!image || chargement}>
+                {image && texte.trim() ? "Rechercher (image + texte)" : "Rechercher par image"}
+              </button>
+
+              {image && (
+                <button className="bouton bouton-annuler" onClick={annulerImage}>
+                  Annuler
+                </button>
+              )}
+            </div>
+          </div>
+
+          {chargement && (
+            <div className="chargement">
+              <div className="spinner"></div>
+              <p>Recherche en cours...</p>
+            </div>
+          )}
+          {erreur && <p className="erreur">{erreur}</p>}
+          {message && <p className="message">{message}</p>}
+        </div>
+
+        <div className="titre-liste">
+          <h2>{enRecherche ? "Résultats" : "Produits suggérés"}</h2>
+          {enRecherche && (
+            <button className="lien" onClick={retourSuggestions}>
+              Voir les suggestions
             </button>
           )}
         </div>
 
-        {chargement && <p>Recherche en cours...</p>}
-        {erreur && <p className="erreur">{erreur}</p>}
-        {message && <p>{message}</p>}
-      </div>
-
-      {resultats.length > 0 && (
-        <>
-          <h2>Résultats</h2>
-          <div className="grille">
-            {resultats.map((produit) => (
-              <div className="carte" key={produit.id} onClick={() => ouvrirProduit(produit.id)}>
-                <img src={API + "/" + produit.chemin_image} alt={produit.nom} />
-                <p className="nom">{produit.nom}</p>
-                <p className="categorie">{produit.categorie}</p>
-                <p className="prix">{produit.prix} DH</p>
-                {produit.score !== undefined && (
-                  <p>Similarité : {Math.round(produit.score * 100)} %</p>
-                )}
-              </div>
+        <div className="filtres">
+          <select value={filtreCategorie} onChange={(event) => setFiltreCategorie(event.target.value)}>
+            <option value="">Toutes les catégories</option>
+            {categories.map((categorie) => (
+              <option key={categorie} value={categorie}>{categorie}</option>
             ))}
-          </div>
-        </>
-      )}
+          </select>
 
-      {resultats.length === 0 && (
-        <>
-          <h2>Produits suggérés</h2>
+          <input
+            type="number"
+            min="0"
+            placeholder="Prix max (DH)"
+            value={prixMax}
+            onChange={(event) => setPrixMax(event.target.value)}
+          />
+
+          <select value={tri} onChange={(event) => setTri(event.target.value)}>
+            <option value="pertinence">{enRecherche ? "Plus similaires" : "Par défaut"}</option>
+            <option value="prix-asc">Prix croissant</option>
+            <option value="prix-desc">Prix décroissant</option>
+          </select>
+
+          <button className="lien" onClick={reinitialiserFiltres}>
+            Réinitialiser
+          </button>
+        </div>
+
+        {listeAffichee.length === 0 ? (
+          <p className="vide">Aucun produit ne correspond aux filtres.</p>
+        ) : (
           <div className="grille">
-            {suggestions.map((produit) => (
-              <div className="carte" key={produit.id} onClick={() => ouvrirProduit(produit.id)}>
-                <img src={API + "/" + produit.chemin_image} alt={produit.nom} />
-                <p className="nom">{produit.nom}</p>
-                <p className="categorie">{produit.categorie}</p>
-                <p className="prix">{produit.prix} DH</p>
-              </div>
-            ))}
+            {listeAffichee.map(afficherCarte)}
           </div>
-        </>
-      )}
+        )}
+      </>
+    )
+  }
+
+  return (
+    <div className="site">
+      <header className="entete">
+        <div className="entete-contenu">
+          <span className="logo" onClick={() => setProduitChoisi(null)}>
+            🛍️ Svente
+          </span>
+          <span className="slogan">Recherche de produits par image</span>
+        </div>
+      </header>
+
+      <main className="page">{contenu}</main>
+
+      <footer className="pied">
+        <p>© 2026 Svente — Mini-projet CBIR</p>
+        <p>Réalisé par Zineb Benserrar & Khawla El Alimi</p>
+      </footer>
     </div>
   )
 }
